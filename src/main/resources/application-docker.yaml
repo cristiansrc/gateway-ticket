@@ -1,0 +1,19 @@
+# =============================================================================
+# Perfil Docker para Gateway Ticket
+# =============================================================================
+# Este perfil se activa con SPRING_PROFILES_ACTIVE=docker
+# Sobrescribe las URIs de los microservicios para usar nombres de servicio
+# de Docker en lugar de localhost.
+# =============================================================================
+
+ms-ticket-user:
+  uri: http://ms-ticket-user:8380
+
+ms-ticket-management:
+  uri: http://ms-ticket-management:8280
+
+ms-ticket-payment:
+  uri: http://ms-ticket-payment:8182
+
+ms-ticket-cripto:
+  uri: http://ms-ticket-cripto:8183
