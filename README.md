@@ -1,93 +1,94 @@
-# gateway-ticket
+# gateway-ticket - API Gateway
 
+API Gateway del ecosistema **Ticket Blockchain Portal**. Construido con Spring Cloud Gateway en Kotlin, actua como punto de entrada unico para todos los microservicios, manejando enrutamiento, CORS, y seguridad centralizada.
 
+## Stack Tecnologico
 
-## Getting started
+| Tecnologia | Version | Uso |
+|------------|---------|-----|
+| Kotlin | 1.9.x | Lenguaje principal |
+| Spring Boot | 3.x | Framework base |
+| Spring Cloud Gateway | 4.x | API Gateway / Enrutamiento |
+| Spring Security | 6.x | OAuth2 Resource Server |
+| Gradle | 8.x | Build tool |
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Arquitectura
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/criptopass1-group/gateway-ticket.git
-git branch -M main
-git push -uf origin main
+src/main/kotlin/com/gateway/ticket/
+├── TicketApplication.kt       # Punto de entrada
+├── config/
+│   ├── CorsConfig.kt          # Configuracion CORS global
+│   ├── RouteConfig.kt         # Definicion de rutas a microservicios
+│   └── SecurityConfig.kt      # Seguridad OAuth2 JWT
+└── resources/
+    ├── application.yaml       # Configuracion principal
+    └── application-docker.yaml # Configuracion para Docker
 ```
 
-## Integrate with your tools
+## Enrutamiento
 
-* [Set up project integrations](https://gitlab.com/criptopass1-group/gateway-ticket/-/settings/integrations)
+El gateway expone las rutas `v1/` hacia los microservicios:
 
-## Collaborate with your team
+| Ruta | Microservicio | Puerto por defecto |
+|------|--------------|-------------------|
+| `/v1/ms-ticket-user/**` | ms-ticket-user | 8380 |
+| `/v1/ms-ticket-management/**` | ms-ticket-management | 8280 |
+| `/v1/ms-ticket-payment/**` | ms-ticket-payment | 8182 |
+| `/v1/ms-ticket-cripto/**` | ms-ticket-cripto | 8183 |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Requisitos
 
-## Test and Deploy
+- JDK 17+
+- Gradle 8.x (o usar el wrapper `./gradlew`)
+- Keycloak (para autenticacion)
+- Microservicios del ecosistema corriendo
 
-Use the built-in continuous integration in GitLab.
+## Variables de Entorno
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Crear un archivo `.env` en la raiz del proyecto:
 
-***
+```env
+# Puerto del servidor
+PORT=8180
 
-# Editing this README
+# Keycloak
+KEYCLOAK_URL=http://localhost:8080
+KEYCLOAK_REALM=Ticket
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+# URIs de microservicios
+MS_TICKET_USER_URI=http://localhost:8380
+MS_TICKET_MANAGEMENT_URI=http://localhost:8280
+MS_TICKET_PAYMENT_URI=http://localhost:8182
+MS_TICKET_CRIPTO_URI=http://localhost:8183
 
-## Suggestions for a good README
+# CORS
+CORS_ALLOWED_ORIGIN_PATTERNS=http://localhost:*
+CORS_ALLOWED_METHODS=GET,POST,PUT,PATCH,DELETE,OPTIONS
+CORS_ALLOWED_HEADERS=*
+CORS_EXPOSED_HEADERS=Authorization,Content-Disposition
+CORS_ALLOW_CREDENTIALS=true
+CORS_MAX_AGE_SECONDS=3600
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Instalacion y Ejecucion
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+# Compilar
+./gradlew build
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+# Ejecutar
+./gradlew bootRun
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+# Ejecutar con perfil Docker
+./gradlew bootRun --args='--spring.profiles.active=docker'
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Scripts Disponibles
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Comando | Descripcion |
+|---------|-------------|
+| `./gradlew build` | Compila y ejecuta tests |
+| `./gradlew bootRun` | Inicia el servidor |
+| `./gradlew test` | Ejecuta tests |
+| `./gradlew lint` | Ejecuta linter (detekt) |
